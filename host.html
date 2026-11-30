@@ -183,10 +183,11 @@ function listen(){
 }
 
 // ---------- flow ----------
-function newGame(){
+function newGame(rematch){
   const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ'[b % 23]).join('');
   if (S.code) net.remove('games/' + S.code);
-  const last = ls.get('ff_last', []);
+  // A fresh lobby always starts with the main set (Marta first); only "New game" after a game swaps in the alternate set.
+  const last = rematch ? ls.get('ff_last', []) : [];
   S = { phase: 'lobby', code, ids: F.pick(last), qi: -1, scores: {}, gains: {}, bases: {}, bots: {} };
   ls.set('ff_last', S.ids);
   players = {}; answers = {}; seen = new Set(); finalBuilt = false;
@@ -196,7 +197,7 @@ function addBots(){ BOTS.forEach(n => S.bots['bot_' + n] = { name: n + ' (test)'
 function startQ(qi){
   const m = F.byId(S.ids[qi]);
   S.phase = 'q'; S.qi = qi; S.gains = {}; S.bases = {};
-  S.ord = m.type === 'mc' ? shuffle([0,1,2,3]) : m.blanks.map(b => shuffle(b.opts.map((_, i) => i)));
+  S.ord = m.type === 'mc' ? (m.fixed ? [0,1,2,3] : shuffle([0,1,2,3])) : m.blanks.map(b => shuffle(b.opts.map((_, i) => i)));
   S.dur = durFor(m); S.endsAt = net.now() + S.dur;
   answers = {}; lastTick = null;
   saveS(); listen(); publish(); U.sfx.whoosh(); render(); botsAnswer();
@@ -352,7 +353,7 @@ function renderFinal(){
     <div class="pod">${slot(r[1], 'p2', '2nd')}${slot(r[0], 'p1', '1st')}${slot(r[2], 'p3', '3rd')}</div>
     <div class="board" id="board">${r.slice(3, 23).map((p, i) => `<div><span class="rk">${i + 4}</span><i class="dot" style="--c:${U.color(p.id)}"></i><span class="nm2">${esc(p.name)}</span><span class="s">${U.fmt(p.score)}</span></div>`).join('')}</div>
     <div class="fbtn"><button class="btn ghost" id="again">New game</button></div></div>`;
-  $('#again').onclick = () => { finalBuilt = false; newGame() };
+  $('#again').onclick = () => { finalBuilt = false; newGame(true) };
   const show = (cls, snd) => { const el = ui.querySelector('.ps.' + cls); if (!el) return; el.classList.add('in'); snd();
     const a = el.querySelector('.sc'), to = +a.dataset.to, t0 = performance.now();
     (function f(t){ const k = Math.min(1, (t - t0) / 1100); a.textContent = U.fmt(to * (1 - Math.pow(1 - k, 3))) + ' pts'; if (k < 1) requestAnimationFrame(f) })(t0) };

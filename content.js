@@ -1,7 +1,7 @@
 /* Feedback Face-Off content: people and moments (based on Nova SBE Communication eJournal 4). */
 (function(){
 const P = {
-  marta:    { name: "Marta",    role: "Junior analyst",       tag: "The Anxious Newcomer",     col: "#cfe3f5", desc: "3 weeks in. Needs reassurance. Hates being criticised in public." },
+  marta:    { name: "Marta",    role: "Junior Analyst",       tag: "The Anxious Newcomer",     col: "#cfe3f5", desc: "3 weeks in the company. Still adapting to the team's routines. Has several deadlines this week." },
   rui:      { name: "Rui",      role: "Senior technician",    tag: "The Defensive Expert",     col: "#e2dccf", desc: "15 years' experience. Wants respect. Hates being told how to do his job." },
   carolina: { name: "Carolina", role: "Operations lead, your peer", tag: "The Direct Driver", col: "#f3d6d1", desc: "Fast and results-focused. Wants you to get to the point." },
   leonor:   { name: "Leonor",   role: "Customer service lead", tag: "The Big-Picture Optimist", col: "#fbe9b4", desc: "Full of energy. Agrees quickly, then forgets the details." },
@@ -11,16 +11,16 @@ const P = {
 };
 
 const MOMENTS = [
-  { id: "m-timing", who: "marta", type: "mc", concept: "Criteria 1 & 2 · Timing + context",
-    situ: "Her daily sales report has arrived two hours late for three days in a row. The morning meeting runs on old numbers.",
-    q: "When do you give the feedback?",
+  { id: "m-timing", who: "marta", type: "mc", fixed: true, concept: "Criteria 1 & 2 · Timing + context",
+    situ: "Her daily sales report has arrived two hours late for three consecutive days. The morning meeting is using outdated figures.",
+    q: "What is the best way for her manager to address this?",
     o: [
-      { t: "Today, privately, before tomorrow's report.", p: 3 },
-      { t: "Send a quick chat message right now.", p: 1 },
-      { t: "Wait for her review next month.", p: 0 },
-      { t: "Mention it in tomorrow's team meeting.", p: 0 }
+      { t: "Give her a quick reminder before the next report is due.", p: 1 },
+      { t: "Mention it briefly at the end of tomorrow's team meeting.", p: 0 },
+      { t: "Ask to speak privately today, when Marta has time to focus.", p: 3 },
+      { t: "Send her a message today and discuss it during next week's review.", p: 0 }
     ],
-    why: "Soon enough to stop it happening again, and at a moment she can really listen. Waiting a month lets the problem grow; a quick chat message gives her no support." },
+    why: "Right timing and right context: today, before it happens a fourth time, and privately at a moment she can focus despite her deadlines. A quick reminder is timely but skips the real conversation; the team meeting makes it public; next week's review is too late." },
   { id: "m-context", who: "rui", type: "mc", concept: "Criteria 1 & 2 · Timing + context",
     situ: "He skipped the safety checklist sign-off twice this week. Right now he's at the machines with three younger technicians.",
     q: "Where do you raise it?",
