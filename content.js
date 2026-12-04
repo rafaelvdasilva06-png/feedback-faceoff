@@ -7,7 +7,8 @@ const P = {
   leonor:   { name: "Leonor",   role: "Customer service lead", tag: "The Big-Picture Optimist", col: "#fbe9b4", desc: "Full of energy. Agrees quickly, then forgets the details." },
   diogo:    { name: "Diogo",    role: "Data analyst",         tag: "The Quiet Analyst",        col: "#d5e6dc", desc: "Logical and prepared. Hates being put on the spot." },
   ana:      { name: "Ana",      role: "Shift coordinator",    tag: "The People-Pleaser",       col: "#ead7ef", desc: "Kind, avoids conflict, finds it hard to say no." },
-  tomas:    { name: "Tomás",    role: "Junior associate",     tag: "The Nervous Presenter",    col: "#dfe4ea", desc: "Capable, but loses confidence fast when something goes wrong." }
+  tomas:    { name: "Tomás",    role: "Operations Specialist", tag: "The Overloaded Newcomer",  col: "#dfe4ea", desc: "2 months on the team. Still getting used to the new inventory system. Covering an extra shift during peak week." },
+  rita:     { name: "Rita",     role: "Junior Designer",      tag: "The Nervous Presenter",    col: "#f6d9c8", desc: "8 months in the company. Gets nervous when she speaks in front of the team. Prepared this presentation very well." }
 };
 
 const MOMENTS = [
@@ -41,16 +42,16 @@ const MOMENTS = [
       { label: "Impact", opts: ["Thursday's delivery has nowhere to go", "it was a disaster", "everyone is annoyed with you"], ok: 0 }
     ],
     why: "Situation anchored in time, behaviour you could observe, impact on the task. 'Careless' and 'a disaster' are judgements, and judgements start arguments." },
-  { id: "m-descriptive", who: "leonor", type: "mc", concept: "Criterion 3 · Descriptive",
-    situ: "She promises customers a callback within the hour. Yesterday 40% of callbacks took over four hours, and two customers complained.",
-    q: "Which sentence is descriptive feedback?",
+  { id: "m-descriptive", who: "tomas", type: "mc", fixed: true, concept: "Criterion 3 · Descriptive",
+    situ: "Stock counts have been entered into the wrong warehouse tab for two days in a row, causing pickers to look for items in the wrong aisle.",
+    q: "What is the best way for his manager to give descriptive feedback?",
     o: [
-      { t: "\"Yesterday 40% of callbacks took over four hours, and two customers complained about the one-hour promise.\"", p: 3 },
-      { t: "\"Callback times have been a bit slow recently.\"", p: 1 },
-      { t: "\"You always over-promise to customers.\"", p: 0 },
-      { t: "\"If this continues, you'll never be a good team lead.\"", p: 0 }
+      { t: "\"You're being careless with the inventory system lately.\"", p: 0 },
+      { t: "\"Your stock updates have been really messy this week.\"", p: 1 },
+      { t: "\"On Monday and Tuesday, the stock counts were logged under the North tab instead of South, which sent pickers to the wrong aisle.\"", p: 3 },
+      { t: "\"You need to pay way more attention during peak week.\"", p: 0 }
     ],
-    why: "Concrete facts she can check, no labels. 'Always' is a generalisation, and 'you'll never be…' is exactly the destructive judgement the eJournal warns against." },
+    why: "Descriptive feedback is concrete: when it happened, what happened and its impact, with no labels. C gives Tomás facts he can check and fix. \"Careless\" and \"pay more attention\" judge him; \"messy this week\" is closer but still vague." },
   { id: "m-rule2", who: "diogo", type: "mc", concept: "Rule 2 · Within their power to change",
     situ: "His data showed Tuesdays were overstaffed, but he stayed silent in the planning meeting and the team added a shift anyway.",
     q: "Which feedback is about something he can actually change?",
@@ -71,16 +72,16 @@ const MOMENTS = [
       { t: "Add two more examples of the problem.", p: 0 }
     ],
     why: "Feedback only works if you let the other person explain their actions. Her answer will show you the real cause. Saying 'it's fine' is kind but cancels the message." },
-  { id: "m-harbour", who: "tomas", type: "mc", concept: "Criterion 4 · Free silence (a safe harbour)",
-    situ: "In a client presentation, Tomás clicks to the wrong slide, loses his place and freezes. The client is watching.",
-    q: "What do you do in the moment?",
+  { id: "m-harbour", who: "rita", type: "mc", fixed: true, concept: "Criterion 4 · Free silence (a safe harbour)",
+    situ: "During a team meeting, a colleague asks Rita a difficult question. She stops and thinks. She knows the answer, but she is nervous and needs a few seconds. The room is quiet.",
+    q: "What is the best way for her manager to react?",
     o: [
-      { t: "Quietly help him find the slide, nod to him and let him carry on.", p: 3 },
-      { t: "Take over the rest of the presentation yourself.", p: 1 },
-      { t: "Say nothing and let him work it out alone.", p: 0 },
-      { t: "Point out the mistake to the client and apologise for him.", p: 0 }
+      { t: "Answer the question for her, to save time.", p: 0 },
+      { t: "Say out loud: \"Don't worry, Rita, take your time!\"", p: 1 },
+      { t: "Wait quietly and show confidence in her.", p: 3 },
+      { t: "Look at the phone and show that the meeting is too long.", p: 0 }
     ],
-    why: "Like the conductor with Maria João Pires: don't underline the failure, and don't leave a silence that kills confidence. Rescue him and give him back the stage." },
+    why: "Rita knows the answer. She just needs a few seconds. Staying quiet and showing confidence (C) gives her space to finish." },
   { id: "m-recv-fill", who: "carolina", type: "fill", concept: "Receiving feedback · No defensiveness",
     situ: "After the ops call, she tells you: \"Your updates take way too long. Nobody knows what you need from us.\"",
     q: "Build your reply without getting defensive.",
