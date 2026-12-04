@@ -157,7 +157,7 @@ let S = ls.get('ff_host', null) || { phase: 'setup' };
 let players = {}, answers = {}, unsubs = [], tickT = null, finalBuilt = false, seen = new Set(), lastTick = null;
 const saveS = () => ls.set('ff_host', S);
 const G = p => `games/${S.code}/${p}`;
-const durFor = m => (m.type === 'fill' ? 45 : 30) * 1000 * (ls.get('ff_pace', 'normal') === 'relaxed' ? 1.5 : 1);
+const durFor = m => 60000; // 1 minute for every question
 const joinUrl = () => location.href.replace(/host\.html.*$/, '').replace(/[?#].*$/, '') + '#' + S.code;
 
 net.connected(ok => $('#conn').classList.toggle('hidden', ok));
@@ -291,7 +291,6 @@ function renderSetup(){
     <div><span class="lbl">Nova SBE · Communication · Feedback</span>
       <h1>Feedback<br><em>Face-Off</em></h1>
       <p>Four moments at work, one for each feedback criterion: timing and context, descriptive, free silence, counter-feedback. The room answers on their phones, and the best feedback wins.</p>
-      <div class="opts-row"><div class="seg" id="pace"><button data-p="normal" class="${p === 'normal' ? 'on' : ''}">Normal pace</button><button data-p="relaxed" class="${p === 'relaxed' ? 'on' : ''}">Relaxed pace</button></div></div>
       <button class="btn lime" id="open">Open the lobby</button>
     </div>
     <div class="how">
@@ -300,7 +299,6 @@ function renderSetup(){
       <div><span class="n">3</span><span><b>Tap your answer</b><span>Best answer and speed earn points. Sentence builders score per word.</span></span></div>
       <div><span class="n">4</span><span><b>Podium</b><span>Top three take the stage at the end.</span></span></div>
     </div></div>`;
-  $('#pace').onclick = e => { const b = e.target.closest('button'); if (b) { ls.set('ff_pace', b.dataset.p); renderSetup() } };
   $('#open').onclick = () => { U.sfx.unlock(); newGame() };
 }
 function renderSlide(){
