@@ -6,7 +6,7 @@
 <title>Feedback Face-Off · Host</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=b8">
+<link rel="stylesheet" href="style.css?v=b9">
 <style>
 html,body{height:100%;overflow:hidden}
 .stage{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(16px,2.2vw,36px) clamp(20px,3vw,56px)}
@@ -37,7 +37,7 @@ html,body{height:100%;overflow:hidden}
 .joinbox p{font-size:clamp(17px,1.4vw,22px);color:var(--body);margin:0 0 22px}
 .qrw{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
 .qr{background:#fff;padding:14px;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 40px #10141814}
-.qr img,.qr canvas{display:block;width:min(30vh,300px)!important;height:min(30vh,300px)!important}
+.qr img,.qr canvas,.qr svg{display:block;width:min(30vh,300px)!important;height:min(30vh,300px)!important}
 .code{font-size:clamp(48px,5vw,84px);font-weight:800;letter-spacing:.1em;color:var(--ink);line-height:1;background:var(--lime);display:inline-block;padding:6px 16px;border-radius:14px}
 .qrw .lbl{display:block;margin-bottom:8px}
 .url{font-size:clamp(15px,1.2vw,19px);color:var(--body);margin-top:10px;word-break:break-all}
@@ -140,19 +140,19 @@ html,body{height:100%;overflow:hidden}
 
 <script>
 /* Always run the newest published version: if a cached copy is out of date, reload it fresh once. */
-(function(){ var BUILD = 'b8';
+(function(){ var BUILD = 'b9';
   if (/[?&]r=/.test(location.search) || /[?&]mock/.test(location.search)) return;
   fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text() }).then(function(t){
     if (t.indexOf("var BUILD = '" + BUILD + "'") < 0) location.replace(location.pathname + '?r=' + Date.now() + location.hash);
   }).catch(function(){});
 })();
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js?v=b8"></script>
-<script src="common.js?v=b8"></script>
-<script src="content.js?v=b8"></script>
+<script src="lib/firebase-app-compat.js?v=b9"></script>
+<script src="lib/firebase-database-compat.js?v=b9"></script>
+<script src="lib/qrcode.js?v=b9"></script>
+<script src="config.js?v=b9"></script>
+<script src="common.js?v=b9"></script>
+<script src="content.js?v=b9"></script>
 <script>
 {
 const $ = s => document.querySelector(s), esc = U.esc, ls = U.ls, F = window.FF;
@@ -328,7 +328,7 @@ function renderLobby(){
     <div class="crowd"><div id="crowd"></div>
       <div class="lfoot"><button class="link" id="bots">Add 5 test players</button><button class="btn lime" id="go">Start the presentation</button></div></div>
   </div>`;
-  try { new QRCode($('#qr'), { text: joinUrl(), width: 380, height: 380, colorDark: '#101418', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }) } catch (e) { $('#qr').textContent = 'QR unavailable' }
+  try { const q = qrcode(0, 'M'); q.addData(joinUrl()); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }) } catch (e) { $('#qr').innerHTML = '<div style="padding:20px;max-width:220px;font-weight:700">Go to ' + esc(joinUrl().replace(/^https?:\/\//, '').replace(/#.*$/, '')) + ' and type the code</div>' }
   $('#bots').onclick = addBots;
   $('#go').onclick = () => { U.sfx.unlock(); goStep(0) };
   drawLobbyCrowd();
