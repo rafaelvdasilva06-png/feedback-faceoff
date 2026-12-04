@@ -7,7 +7,7 @@
 <title>Feedback Face-Off</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=b8">
 <style>
 .app{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
@@ -59,11 +59,20 @@ input.code{text-transform:uppercase;letter-spacing:.2em;font-weight:800;font-siz
 </div>
 <div class="conn hidden" id="conn">Reconnecting…</div>
 
+<script>
+/* Always run the newest published version: if a cached copy is out of date, reload it fresh once. */
+(function(){ var BUILD = 'b8';
+  if (/[?&]r=/.test(location.search) || /[?&]mock/.test(location.search)) return;
+  fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text() }).then(function(t){
+    if (t.indexOf("var BUILD = '" + BUILD + "'") < 0) location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+  }).catch(function(){});
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="config.js"></script>
-<script src="common.js"></script>
-<script src="content.js"></script>
+<script src="config.js?v=b8"></script>
+<script src="common.js?v=b8"></script>
+<script src="content.js?v=b8"></script>
 <script>
 {
 const $ = s => document.querySelector(s), esc = U.esc, ls = U.ls, F = window.FF;

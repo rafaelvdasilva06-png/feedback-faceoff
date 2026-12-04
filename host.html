@@ -6,7 +6,7 @@
 <title>Feedback Face-Off · Host</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=b8">
 <style>
 html,body{height:100%;overflow:hidden}
 .stage{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(16px,2.2vw,36px) clamp(20px,3vw,56px)}
@@ -138,12 +138,21 @@ html,body{height:100%;overflow:hidden}
 </div>
 <div class="conn hidden" id="conn">Reconnecting to the live server…</div>
 
+<script>
+/* Always run the newest published version: if a cached copy is out of date, reload it fresh once. */
+(function(){ var BUILD = 'b8';
+  if (/[?&]r=/.test(location.search) || /[?&]mock/.test(location.search)) return;
+  fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text() }).then(function(t){
+    if (t.indexOf("var BUILD = '" + BUILD + "'") < 0) location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+  }).catch(function(){});
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="config.js"></script>
-<script src="common.js"></script>
-<script src="content.js"></script>
+<script src="config.js?v=b8"></script>
+<script src="common.js?v=b8"></script>
+<script src="content.js?v=b8"></script>
 <script>
 {
 const $ = s => document.querySelector(s), esc = U.esc, ls = U.ls, F = window.FF;
