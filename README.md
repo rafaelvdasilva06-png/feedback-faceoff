@@ -12,3 +12,7 @@ Concepts covered: the two rules (constructive; within the person's power to chan
 Rehearse alone: on the lobby screen click **Add 5 test players**, or open `host.html?mock` and `index.html?mock&p=1#CODE` in tabs of one browser.
 
 Live sync uses the same free Firebase Realtime Database as Altitude (`config.js`). All people and situations are fictional.
+
+## Presentation mode
+
+The projector runs the whole group presentation: QR lobby → slide 2 → slide 3 → question 1 → slide 4 → question 2 → slide 5 → question 3 → slide 6 → question 4 → slide 7 → slide 8 → podium. Slides are images exported from the Canva deck (`slides/`). Move forward with the **Next** button (bottom right) or a clicker / arrow keys; phones only show "Eyes on the big screen" until a question starts.

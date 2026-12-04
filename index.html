@@ -118,8 +118,9 @@ function render(){
   if (!code) return renderCode();
   if (status === 'nogame') return renderMsg('Game not found', `No game with code ${esc(code)} is running. Check the code on the screen.`, true);
   if (!St) return renderMsg('Connecting…', '');
-  if (!joined) return St.phase === 'lobby' || St.phase === 'q' || St.phase === 'reveal' ? renderJoin() : renderMsg('This game has ended', 'Wait for the host to start a new one.', true);
+  if (!joined) return ['lobby','slide','q','reveal'].includes(St.phase) ? renderJoin() : renderMsg('This game has ended', 'Wait for the host to start a new one.', true);
   if (St.phase === 'lobby') return renderMsg(`You're in!`, `<div class="big">${St.total || 1}</div><p class="muted" style="margin:6px 0 0">${(St.total || 1) === 1 ? 'player' : 'players'} in the lobby. Look at the big screen, the game starts soon.</p>`);
+  if (St.phase === 'slide') return renderMsg('Eyes on the big screen', St.qi >= St.n - 1 ? 'That was the last question. The podium is coming up on the big screen.' : 'The next question will appear here when it starts.');
   if (St.phase === 'q') return sent[St.qi] != null ? renderLocked() : renderQ();
   if (St.phase === 'reveal') return renderReveal();
   if (St.phase === 'final') return renderFinal();

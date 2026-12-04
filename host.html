@@ -15,7 +15,7 @@ html,body{height:100%;overflow:hidden}
 .codepill{background:var(--lime);border:0;border-radius:10px;padding:6px 12px;font-weight:800;letter-spacing:.12em;color:var(--ink)}
 .snd{background:none;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;color:var(--soft)}
 .main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;padding-top:8px}
-.rv .qtext{font-size:clamp(24px,2.2vw,36px);margin-bottom:14px}.rv .tile{padding:12px 16px;font-size:clamp(15px,1.15vw,19px)}.rv .sent{font-size:clamp(17px,1.5vw,24px);line-height:1.85;padding:12px 18px;margin-bottom:10px}.rv .right div{padding:8px 16px}.rv .explain{margin-top:12px;padding:12px 18px}.rv .qfoot{margin-top:10px}
+.rv .qtext{font-size:clamp(24px,2.2vw,36px);margin-bottom:14px}.rv .tile{padding:12px 48px 12px 16px;font-size:clamp(15px,1.15vw,19px)}.rv .sent{font-size:clamp(17px,1.5vw,24px);line-height:1.85;padding:12px 18px;margin-bottom:10px}.rv .right div{padding:8px 16px}.rv .explain{margin-top:12px;padding:12px 18px}.rv .qfoot{margin-top:10px}
 .rv .situ{font-size:clamp(16px,1.3vw,21px)}
 .right{display:grid;gap:8px;margin-top:4px}.right div{display:flex;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:clamp(15px,1.2vw,19px);font-weight:600}.right b{color:var(--good);white-space:nowrap}
 /* setup */
@@ -115,6 +115,16 @@ html,body{height:100%;overflow:hidden}
 .board .rk{color:var(--soft);font-weight:800}.board .nm2{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board .s{font-weight:800;font-variant-numeric:tabular-nums}
 .fbtn{margin-top:22px;display:flex;gap:12px;justify-content:center}
 .conn{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--bad);color:#fff;font-weight:800;padding:8px 14px;border-radius:10px;z-index:5}
+.slideview{position:fixed;inset:0;z-index:4;background:#f6efe2;display:grid;place-items:center}
+.slideview img{width:100vw;height:100vh;object-fit:contain;display:block;animation:fadein .35s ease-out}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.nav{position:fixed;right:18px;bottom:16px;z-index:6;display:flex;gap:8px;opacity:.45;transition:opacity .2s}
+.nav:hover,.nav:focus-within{opacity:1}
+.nav button{border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;min-height:44px;background:#101418;color:#fff;box-shadow:0 6px 18px #10141833}
+.nav button.sec{background:#ffffffd9;color:#101418;border:1px solid var(--line)}
+.nav button:disabled{opacity:.3;cursor:default}
+.joinchip{position:fixed;left:18px;bottom:16px;z-index:6;background:#ffffffd9;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;color:var(--soft);opacity:.7}
+.joinchip b{color:var(--ink);letter-spacing:.08em}
 @media (max-width:900px){html,body{overflow:auto}.stage{position:static;min-height:100%}.setup,.lobby,.qwrap{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:minmax(0,1fr)}.crowd{height:auto;min-height:300px}}
 </style>
 </head>
@@ -183,12 +193,24 @@ function listen(){
 }
 
 // ---------- flow ----------
+// The presentation: Canva slides between the questions. Only the projector controls it.
+const FLOW = [{ s: 2 }, { s: 3 }, { q: 0 }, { s: 4 }, { q: 1 }, { s: 5 }, { q: 2 }, { s: 6 }, { q: 3 }, { s: 7 }, { s: 8 }, { final: 1 }];
+const stepLabel = i => { const f = FLOW[i]; if (!f) return ''; return f.s ? 'Slide ' + f.s : f.q != null ? 'Question ' + (f.q + 1) : 'Podium' };
+function goStep(i){
+  const f = FLOW[i]; if (!f) return;
+  S.step = i;
+  if (f.s) { S.phase = 'slide'; S.slide = f.s; saveS(); publish(); render(); return }
+  if (f.q != null) return startQ(f.q);
+  S.phase = 'final'; finalBuilt = false; saveS(); publish(); render();
+}
+function prevStep(){ if (S.phase === 'slide' && S.step > 0 && FLOW[S.step - 1].s) goStep(S.step - 1) }
+const preload = () => FLOW.forEach(f => { if (f.s) { const im = new Image(); im.src = 'slides/slide' + f.s + '.jpg' } });
 function newGame(rematch){
   const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ'[b % 23]).join('');
   if (S.code) net.remove('games/' + S.code);
   // A fresh lobby always starts with the main set (Marta first); only "New game" after a game swaps in the alternate set.
   const last = rematch ? ls.get('ff_last', []) : [];
-  S = { phase: 'lobby', code, ids: F.pick(last), qi: -1, scores: {}, gains: {}, bases: {}, bots: {} };
+  S = { phase: 'lobby', step: -1, code, ids: F.pick(last), qi: -1, scores: {}, gains: {}, bases: {}, bots: {} };
   ls.set('ff_last', S.ids);
   players = {}; answers = {}; seen = new Set(); finalBuilt = false;
   saveS(); listen(); publish(); render();
@@ -234,7 +256,7 @@ function reveal(){
   S.phase = 'reveal'; S.botAns = {};
   saveS(); publish(); U.sfx.reveal(); render();
 }
-function next(){ if (S.qi + 1 < S.ids.length) startQ(S.qi + 1); else { S.phase = 'final'; finalBuilt = false; saveS(); publish(); render() } }
+function next(){ goStep((S.step ?? -1) + 1) }
 
 setInterval(() => {
   if (S.phase !== 'q') return;
@@ -249,15 +271,17 @@ function bar(){
   const snd = `<button class="snd" id="snd" aria-label="Sound on or off">${U.speakerSVG(U.sfx.muted)}</button>`;
   const r = $('#barR');
   if (S.phase === 'setup') r.innerHTML = snd;
+  else if (S.phase === 'slide') r.innerHTML = '';
   else if (S.phase === 'lobby') r.innerHTML = `<span>Game code</span><span class="codepill">${esc(S.code)}</span>${snd}`;
   else if (S.phase === 'final') r.innerHTML = `<span>Final results</span>${snd}`;
   else r.innerHTML = `<span>Moment ${S.qi + 1} of ${S.ids.length}</span><span class="codepill">${esc(S.code)}</span>${snd}`;
-  $('#snd').onclick = () => { $('#snd').innerHTML = U.speakerSVG(U.sfx.toggle()) };
+  const sb = $('#snd'); if (sb) sb.onclick = () => { sb.innerHTML = U.speakerSVG(U.sfx.toggle()) };
 }
 function render(){
   bar();
   if (S.phase === 'setup') return renderSetup();
   if (S.phase === 'lobby') return renderLobby();
+  if (S.phase === 'slide') return renderSlide();
   if (S.phase === 'q' || S.phase === 'reveal') return renderQ();
   if (S.phase === 'final') return renderFinal();
 }
@@ -279,7 +303,14 @@ function renderSetup(){
   $('#pace').onclick = e => { const b = e.target.closest('button'); if (b) { ls.set('ff_pace', b.dataset.p); renderSetup() } };
   $('#open').onclick = () => { U.sfx.unlock(); newGame() };
 }
+function renderSlide(){
+  ui.innerHTML = `<div class="slideview"><img src="slides/slide${S.slide}.jpg" alt="Slide ${S.slide}"></div>
+    <div class="joinchip">Join with code <b>${esc(S.code)}</b></div>
+    <div class="nav"><button class="sec" id="back" ${S.step > 0 && FLOW[S.step - 1].s ? '' : 'disabled'} aria-label="Previous slide">←</button><button id="fwd">Next: ${esc(stepLabel(S.step + 1))} →</button></div>`;
+  $('#back').onclick = prevStep; $('#fwd').onclick = next;
+}
 function renderLobby(){
+  preload();
   ui.innerHTML = `<div class="lobby">
     <div class="joinbox"><span class="lbl">Join the game</span>
       <h1>Scan to play</h1>
@@ -288,11 +319,11 @@ function renderLobby(){
         <div><span class="lbl">Game code</span><div class="code">${esc(S.code)}</div><div class="url">${esc(joinUrl().replace(/^https?:\/\//, '').replace(/#.*$/, ''))}</div></div></div>
     </div>
     <div class="crowd"><div id="crowd"></div>
-      <div class="lfoot"><button class="link" id="bots">Add 5 test players</button><button class="btn lime" id="go">Start the game</button></div></div>
+      <div class="lfoot"><button class="link" id="bots">Add 5 test players</button><button class="btn lime" id="go">Start the presentation</button></div></div>
   </div>`;
   try { new QRCode($('#qr'), { text: joinUrl(), width: 380, height: 380, colorDark: '#101418', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }) } catch (e) { $('#qr').textContent = 'QR unavailable' }
   $('#bots').onclick = addBots;
-  $('#go').onclick = () => { U.sfx.unlock(); startQ(0) };
+  $('#go').onclick = () => { U.sfx.unlock(); goStep(0) };
   drawLobbyCrowd();
 }
 let shownNames = new Set();
@@ -334,7 +365,7 @@ function renderQ(){
       ${body}
       ${rev ? `<div class="explain"><b>Why:</b> ${esc(m.why)}</div>
         <div class="top5">${top.map((p, i) => `<div style="animation-delay:${.15 * i}s"><span class="rk">${i + 1}</span>${esc(p.name)} <span class="g">${p.gain ? '+' + U.fmt(p.gain) : ''}</span></div>`).join('')}</div>` : ''}
-      <div class="qfoot">${rev ? `<button class="btn lime" id="nx">${S.qi + 1 < S.ids.length ? 'Next moment' : 'Show the podium'}</button>` : `<span class="answered" id="ans"></span><button class="btn ghost" id="skip">End now</button>`}</div>
+      <div class="qfoot">${rev ? `<button class="btn lime" id="nx">Next: ${esc(stepLabel((S.step ?? -1) + 1))} →</button>` : `<span class="answered" id="ans"></span><button class="btn ghost" id="skip">End now</button>`}</div>
     </div></div>`;
   if (rev) $('#nx').onclick = next; else { $('#skip').onclick = reveal; drawAnswered() }
 }
@@ -364,6 +395,12 @@ function renderFinal(){
   setTimeout(() => { const b = $('#board'); if (b) b.classList.add('in') }, 5900);
 }
 
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return;
+  const fwd = ['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key), back = ['ArrowLeft', 'PageUp'].includes(e.key);
+  if (!fwd && !back) return;
+  if (S.phase === 'slide' || S.phase === 'reveal') { e.preventDefault(); if (fwd) next(); else prevStep() }
+});
 listen(); if (S.phase === 'final') finalBuilt = false; render();
 }
 </script>
